@@ -1,0 +1,26 @@
+name: Juice Shop Smoke Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start Juice Shop
+        run: |
+          docker run -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop:v20.0.0
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3000 >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs juice-shop
+          exit 1
+
+      - name: Verify product API and version
+        run: |
+          curl -fsS http://127.0.0.1:3000/api/Products | jq -e '.data | length >= 40'
+          curl -fsS http://127.0.0.1:3000/rest/admin/application-version | jq -e '.version == "20.0.0"'
