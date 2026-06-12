@@ -65,3 +65,38 @@ Which of these are MISSING? (cross-reference Lecture 1 OWASP Top 10:2025 - A06)
 1. **Overly permissive browser policy surface** - The response is missing `Content-Security-Policy`, so the browser has fewer guardrails against injected script execution. This maps to OWASP A06 Security Misconfiguration because hardening headers are part of secure deployment configuration.
 2. **Unauthenticated data exposure** - The product catalog and product reviews are available without login, including review authors such as `admin@juice-sh.op`. For a training target this is expected, but in a real system it would need a data classification decision and maps to OWASP A01 Broken Access Control when sensitive records are exposed without authorization.
 3. **Verbose server error path** - An unexpected endpoint such as `/api/Products/1/reviews` returns a 500 page that reveals Express framework details and stack trace paths. This maps to OWASP A05 Security Misconfiguration because production error handling should avoid leaking implementation details.
+
+## PR Template Setup
+
+- File: `.github/PULL_REQUEST_TEMPLATE.md`
+- Sections included: Goal / Changes / Testing / Artifacts & Screenshots
+- Checklist items:
+  - Title is clear (`feat(labN): <topic>` style)
+  - No secrets/large temp files committed
+  - Submission file at `submissions/labN.md` exists
+- Auto-fill verified: [x] Yes - PR body follows the template sections in https://github.com/N-ov/DevSecOpsLab01/pull/1
+
+## GitHub Community
+
+Stars help open-source users bookmark projects, signal interest, and give maintainers visible feedback that their work is useful. Following developers helps a team discover each other's projects and activity, which supports collaboration during the course and builds professional awareness over time.
+
+- Starred repositories:
+  - `N-ov/DevSecOpsLab01`
+  - `simple-container-com/api`
+- Course staff follows:
+  - `Cre-eD`
+  - `Naghme98`
+  - `pierrepicaud`
+- Status: pending explicit confirmation before changing the account's public follow graph.
+- Followed classmates: pending three GitHub usernames from the course roster and explicit confirmation.
+
+## Bonus: CI Smoke Test
+
+- Workflow file: `.github/workflows/lab1-smoke.yml`
+- Trigger: `pull_request` on main
+- Run URL (must be green): pending after push
+- Workflow run duration: pending after push
+- Curl response excerpt:
+  ```
+  pending after push
+  ```
