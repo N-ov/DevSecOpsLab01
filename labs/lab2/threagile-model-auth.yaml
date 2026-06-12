@@ -1,0 +1,402 @@
+threagile_version: 1.0.0
+
+title: OWASP Juice Shop - Auth Flow Threat Model
+date: 2026-06-12
+
+author:
+  name: Nov
+  homepage: https://github.com/N-ov
+
+management_summary_comment: >
+  Focused threat model for the Juice Shop authentication path: browser login,
+  credential verification, JWT issuance, JWT verification, and admin endpoint access.
+
+business_criticality: important
+
+business_overview:
+  description: >
+    This model narrows the architecture to the assets and data flows that decide
+    whether a user can authenticate and whether a JWT grants access to protected
+    admin operations.
+  images: []
+
+technical_overview:
+  description: >
+    A browser sends credentials to the Auth API over HTTPS. The Auth API checks
+    the credential store, asks a token component to issue a JWT, and protected
+    admin requests later carry that JWT back to the application for verification.
+  images: []
+
+questions:
+  Are JWT signing keys stored outside the code repository?: ""
+  Is MFA required for administrative users?: ""
+  Are failed login attempts rate limited?: ""
+
+abuse_cases:
+  Token Forgery: >
+    An attacker steals or guesses the JWT signing key and forges an admin token.
+  Credential Stuffing: >
+    An attacker automates login attempts against the Auth API.
+  Admin Token Replay: >
+    An attacker reuses a stolen JWT against admin endpoints.
+
+security_requirements:
+  MFA for privileged users: Require a second factor before granting admin privileges.
+  Token key protection: Store JWT signing keys in a vault or equivalent secret store.
+  Short-lived tokens: Issue short-lived JWTs and validate them on every protected request.
+  Login abuse protection: Rate-limit login and registration endpoints.
+
+tags_available:
+  - auth
+  - jwt
+  - admin
+  - credentials
+  - browser
+  - api
+  - datastore
+  - token
+
+data_assets:
+
+  Credentials:
+    id: credentials
+    description: Username and password submitted during login or registration.
+    usage: business
+    tags: ["auth", "credentials"]
+    origin: user-supplied
+    owner: Lab Owner
+    quantity: many
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Credentials directly control account access.
+
+  JWT Token:
+    id: jwt-token
+    description: Signed JWT returned to the browser and used as bearer authorization.
+    usage: business
+    tags: ["auth", "jwt", "token"]
+    origin: application
+    owner: Lab Owner
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: A valid token can authorize protected user or admin actions.
+
+  User Session State:
+    id: user-session-state
+    description: Client and server state that represents an authenticated session.
+    usage: business
+    tags: ["auth"]
+    origin: application
+    owner: Lab Owner
+    quantity: many
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: Session state must not be tampered with or exposed.
+
+  Admin Operation Requests:
+    id: admin-operation-requests
+    description: Protected requests that require a JWT with an admin role claim.
+    usage: business
+    tags: ["admin"]
+    origin: user-supplied
+    owner: Lab Owner
+    quantity: many
+    confidentiality: internal
+    integrity: critical
+    availability: important
+    justification_cia_rating: Admin requests can change sensitive application state.
+
+  JWT Signing Key:
+    id: jwt-signing-key
+    description: Secret key used to sign and verify JWTs.
+    usage: business
+    tags: ["auth", "jwt", "token"]
+    origin: application
+    owner: Lab Owner
+    quantity: very-few
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Compromise enables forged tokens and privilege escalation.
+
+technical_assets:
+
+  Browser:
+    id: browser
+    description: End-user browser that submits credentials and stores the JWT client-side.
+    type: external-entity
+    usage: business
+    used_as_client_by_human: true
+    out_of_scope: false
+    justification_out_of_scope:
+    size: system
+    technology: browser
+    tags: ["browser"]
+    internet: true
+    machine: virtual
+    encryption: none
+    owner: External User
+    confidentiality: public
+    integrity: operational
+    availability: operational
+    justification_cia_rating: The browser is user-controlled and may be attacker-controlled.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+      - credentials
+      - jwt-token
+      - user-session-state
+      - admin-operation-requests
+    data_assets_stored:
+      - jwt-token
+      - user-session-state
+    data_formats_accepted:
+      - json
+    communication_links:
+      Login and Register:
+        target: auth-api
+        description: Browser sends username/password to login and registration endpoints.
+        protocol: https
+        authentication: credentials
+        authorization: enduser-identity-propagation
+        tags: ["auth"]
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+          - credentials
+        data_assets_received:
+          - jwt-token
+          - user-session-state
+      Admin Request with JWT:
+        target: admin-endpoint
+        description: Browser sends admin operation requests with JWT in the Authorization header.
+        protocol: https
+        authentication: token
+        authorization: enduser-identity-propagation
+        tags: ["admin", "jwt"]
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+          - jwt-token
+          - admin-operation-requests
+        data_assets_received:
+          - user-session-state
+
+  Juice Shop Auth API:
+    id: auth-api
+    description: Login and registration API that validates credentials and initiates JWT issuance.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: application
+    technology: web-service-rest
+    tags: ["auth", "api"]
+    internet: false
+    machine: container
+    encryption: transparent
+    owner: Lab Owner
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Authentication decisions are security-critical.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+      - credentials
+      - jwt-token
+      - user-session-state
+    data_assets_stored: []
+    data_formats_accepted:
+      - json
+    communication_links:
+      Check Credentials:
+        target: user-db
+        description: Auth API checks credential hashes and account status in the user database.
+        protocol: jdbc-encrypted
+        authentication: credentials
+        authorization: technical-user
+        tags: ["auth", "datastore"]
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: business
+        data_assets_sent:
+          - credentials
+        data_assets_received:
+          - user-session-state
+      Issue JWT:
+        target: token-service
+        description: Auth API requests a signed JWT after successful credential verification.
+        protocol: in-process-library-call
+        authentication: token
+        authorization: technical-user
+        tags: ["jwt", "token"]
+        vpn: false
+        ip_filtered: true
+        readonly: false
+        usage: business
+        data_assets_sent:
+          - user-session-state
+        data_assets_received:
+          - jwt-token
+
+  Token Signing and Verification:
+    id: token-service
+    description: Component that signs issued JWTs and verifies JWT signatures and claims.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: component
+    technology: library
+    tags: ["jwt", "token"]
+    internet: false
+    machine: container
+    encryption: transparent
+    owner: Lab Owner
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Signing and verification failures enable token forgery or privilege escalation.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+      - jwt-token
+      - jwt-signing-key
+      - user-session-state
+    data_assets_stored:
+      - jwt-signing-key
+    data_formats_accepted:
+      - json
+    communication_links: {}
+
+  User DB Credential Store:
+    id: user-db
+    description: User database containing credential hashes and role information.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: component
+    technology: database
+    tags: ["auth", "datastore"]
+    internet: false
+    machine: container
+    encryption: data-with-symmetric-shared-key
+    owner: Lab Owner
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Credential and role data must be protected at rest and against tampering.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+      - credentials
+      - user-session-state
+    data_assets_stored:
+      - credentials
+      - user-session-state
+    data_formats_accepted:
+      - json
+    communication_links: {}
+
+  Admin Endpoint:
+    id: admin-endpoint
+    description: Protected API endpoint that requires a valid JWT with admin role claims.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope:
+    size: application
+    technology: web-service-rest
+    tags: ["admin", "api"]
+    internet: false
+    machine: container
+    encryption: transparent
+    owner: Lab Owner
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Admin operations can modify security-sensitive application state.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+      - jwt-token
+      - admin-operation-requests
+    data_assets_stored: []
+    data_formats_accepted:
+      - json
+    communication_links:
+      Verify JWT:
+        target: token-service
+        description: Admin endpoint verifies token signature, expiry, and admin role before handling the request.
+        protocol: in-process-library-call
+        authentication: token
+        authorization: technical-user
+        tags: ["admin", "jwt"]
+        vpn: false
+        ip_filtered: true
+        readonly: true
+        usage: business
+        data_assets_sent:
+          - jwt-token
+        data_assets_received:
+          - user-session-state
+
+trust_boundaries:
+
+  Internet:
+    id: internet
+    description: Untrusted browser network.
+    type: network-dedicated-hoster
+    tags: []
+    technical_assets_inside:
+      - browser
+    trust_boundaries_nested:
+      - container
+
+  Container:
+    id: container
+    description: Juice Shop container boundary for auth components and user database.
+    type: execution-environment
+    tags: []
+    technical_assets_inside:
+      - auth-api
+      - token-service
+      - user-db
+      - admin-endpoint
+    trust_boundaries_nested: []
+
+shared_runtimes:
+
+  Juice Shop Container:
+    id: juice-shop-container
+    description: Shared container runtime for the auth components.
+    tags: ["auth"]
+    technical_assets_running:
+      - auth-api
+      - token-service
+      - user-db
+      - admin-endpoint
+
+individual_risk_categories: {}
+
+risk_tracking: {}
