@@ -87,8 +87,8 @@ Stars help open-source users bookmark projects, signal interest, and give mainta
   - `Cre-eD`
   - `Naghme98`
   - `pierrepicaud`
-- Status: pending explicit confirmation before changing the account's public follow graph.
-- Followed classmates: pending three GitHub usernames from the course roster and explicit confirmation.
+- Status: staff follows complete after explicit confirmation.
+- Followed classmates: pending three GitHub usernames from the course roster.
 
 ## Bonus: CI Smoke Test
 
