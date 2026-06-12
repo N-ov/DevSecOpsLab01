@@ -94,9 +94,21 @@ Stars help open-source users bookmark projects, signal interest, and give mainta
 
 - Workflow file: `.github/workflows/lab1-smoke.yml`
 - Trigger: `pull_request` on main
-- Run URL (must be green): pending after push
-- Workflow run duration: pending after push
+- Run URL (must be green): https://github.com/N-ov/DevSecOpsLab01/actions/runs/27421545800
+- Workflow run duration: 19s
 - Curl response excerpt:
   ```
-  pending after push
+  HTTP 000
+  HTTP 200
+
+  HTTP/1.1 200 OK
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Feature-Policy: payment 'self'
+  X-Recruiting: /#/jobs
+  Content-Type: application/json; charset=utf-8
+  Content-Length: 20
+
+  {"version":"20.0.0"}true
   ```
