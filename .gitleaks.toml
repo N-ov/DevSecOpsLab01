@@ -1,0 +1,21 @@
+# Lab 3 — gitleaks config
+# Extends the built-in ruleset, then allowlists the single Lab 3 evidence file.
+#
+# submissions/lab3.md is documentation: by design it pastes in FAKE example PATs
+# (ghp_16C7..., ghp_AAAA...) and the public-key SHA256 fingerprint from the signing
+# output. Those legitimately trip the github-pat and generic-api-key rules.
+#
+# Tradeoff (see Task 2 tune-out exercise): a path allowlist is broader than an inline
+# string allowlist — a real secret accidentally pasted into THIS one file would not be
+# caught. That is acceptable here because it is a reviewed, documentation-only submission
+# file that never holds live credentials; every other path in the repo stays fully scanned.
+title = "lab3 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 3 evidence file — contains fake example tokens + a key fingerprint on purpose"
+paths = [
+  '''submissions/lab3\.md''',
+]
