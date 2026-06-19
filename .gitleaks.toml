@@ -1,0 +1,17 @@
+# Lab 4 — gitleaks config
+# Extends the built-in ruleset, then allowlists the Lab 4 generated artifacts and
+# evidence file. SBOMs (labs/lab4/*.json) and submissions/lab4.md are full of package
+# hashes and the image's sha256 digest, which legitimately trip generic-api-key-style
+# rules. These are generated/documentation artifacts that never hold live credentials;
+# every other path in the repo stays fully scanned.
+title = "lab4 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 4 SBOM artifacts + evidence file (hashes/digests, not secrets)"
+paths = [
+  '''labs/lab4/.*''',
+  '''submissions/lab4\.md''',
+]

@@ -1,0 +1,19 @@
+# Lab 4 — pre-commit configuration (carried forward from Lab 3)
+# Secret-scanning + hygiene hooks that run before every commit.
+default_stages: [pre-commit]
+
+repos:
+  # gitleaks — blocks commits that contain secrets
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # Standard hygiene hooks from the pre-commit project
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+      - id: check-added-large-files
+        # SBOMs are intentionally-committed generated artifacts and can be large
+        args: ["--maxkb=10240"]
