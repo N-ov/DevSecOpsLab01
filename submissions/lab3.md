@@ -27,7 +27,10 @@ Date:   Fri Jun 19 20:41:55 2026 +0500
 ```
 
 ### GitHub verification
-- Direct link to most recent commit on GitHub: <FILL-AFTER-PUSH>
+- Direct link to most recent commit on GitHub:
+  https://github.com/N-ov/DevSecOpsLab01/commit/f09fb0f21a5175cebde5a0491ab84ff2036f2912
+- All commits on the branch (each should show the **Verified** badge):
+  https://github.com/N-ov/DevSecOpsLab01/commits/feature/lab3
 - Screenshot of the Verified badge: <inline image OR link to image file in PR>
 
 > Note: the SSH key must be added to GitHub **under the Signing Key role** (Settings →
