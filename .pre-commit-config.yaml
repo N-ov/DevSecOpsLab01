@@ -1,0 +1,19 @@
+# Lab 3 — pre-commit configuration
+# Secret-scanning + hygiene hooks that run before every commit.
+# Run once across the whole repo with: pre-commit run --all-files
+default_stages: [pre-commit]
+
+repos:
+  # gitleaks — blocks commits that contain secrets (the Toyota T-Connect control)
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # Standard hygiene hooks from the pre-commit project
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key          # refuse to commit a private SSH/PEM key
+      - id: check-added-large-files      # block accidentally-staged large blobs
+        args: ["--maxkb=2048"]
