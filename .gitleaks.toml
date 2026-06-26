@@ -1,0 +1,16 @@
+# Lab 6 — gitleaks config
+# Extends the built-in ruleset, then allowlists labs/lab6/ — the course-provided
+# vulnerable-iac sample DELIBERATELY contains hardcoded AWS keys, DB passwords and API
+# keys as scan targets, and submissions/lab6.md documents them. None are live credentials.
+# Every other path in the repo stays fully scanned.
+title = "lab6 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 6 intentionally-vulnerable IaC + evidence (planted demo secrets, not real)"
+paths = [
+  '''labs/lab6/.*''',
+  '''submissions/lab6\.md''',
+]

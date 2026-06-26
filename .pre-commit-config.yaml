@@ -1,0 +1,18 @@
+# Lab 6 — pre-commit configuration (carried forward from Lab 3)
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: detect-private-key
+        # Lab 6's intentionally-vulnerable IaC sample ships a planted private key as a
+        # scan target; exclude it from the hygiene hook (gitleaks handles it via allowlist).
+        exclude: '^labs/lab6/vulnerable-iac/'
+      - id: check-added-large-files
+        args: ["--maxkb=10240"]
