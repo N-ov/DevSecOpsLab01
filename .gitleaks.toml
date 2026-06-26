@@ -1,0 +1,16 @@
+# Lab 5 — gitleaks config
+# Extends the built-in ruleset, then allowlists the Lab 5 evidence file and the
+# course-provided plumbing under labs/lab5/ (the ZAP automation YAML ships the default
+# Juice Shop demo password admin123, and the submission pastes attack payloads — neither
+# is a real credential). Every other path stays fully scanned.
+title = "lab5 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 5 plumbing + evidence (demo creds / attack payloads, not secrets)"
+paths = [
+  '''labs/lab5/.*''',
+  '''submissions/lab5\.md''',
+]
