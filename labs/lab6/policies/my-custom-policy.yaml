@@ -1,0 +1,17 @@
+# Lab 6 — Custom Checkov policy (YAML, attribute-based)
+# Org-specific data-governance control: every managed database must be tagged with a
+# DataClassification value so that downstream automation (backup tiering, access reviews,
+# DLP, audit scoping) can find and treat regulated data correctly. This is NOT shipped in
+# Checkov's built-in catalog (Checkov ships generic tag checks only for some resources, and
+# none mandate a DataClassification key on aws_db_instance).
+metadata:
+  id: "CKV2_CUSTOM_1"
+  name: "Ensure every RDS instance carries a DataClassification tag"
+  category: "GENERAL_SECURITY"
+  severity: "HIGH"
+definition:
+  cond_type: "attribute"
+  resource_types:
+    - "aws_db_instance"
+  attribute: "tags.DataClassification"
+  operator: "exists"
