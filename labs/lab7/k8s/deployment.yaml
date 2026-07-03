@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: juice-shop
+  namespace: juice-shop
+  labels:
+    app: juice-shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: juice-shop
+  template:
+    metadata:
+      labels:
+        app: juice-shop
+    spec:
+      serviceAccountName: juice-shop
+      automountServiceAccountToken: false
+      # --- Pod-level securityContext (PSS restricted) ---
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532          # the juice-shop v20 image already runs as UID 65532 (distroless)
+        runAsGroup: 65532
+        fsGroup: 65532            # makes the emptyDir volumes group-writable by the app
+        seccompProfile:
+          type: RuntimeDefault
+      # readOnlyRootFilesystem forces every writable path onto an emptyDir. Juice Shop both
+      # READS shipped content from and WRITES into data/ frontend/ i18n/ .well-known/ ftp/, so
+      # this initContainer pre-seeds those dirs into the emptyDirs before the app starts.
+      initContainers:
+        - name: seed-writable-dirs
+          image: bkimminich/juice-shop@sha256:fd58bdc9745416afce8184ee0666278a436574633ea7880365153a63bfd418b0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /nodejs/bin/node
+            - -e
+            - |
+              const fs = require('fs');
+              [['/juice-shop/data','/seed/data'],
+               ['/juice-shop/frontend','/seed/frontend'],
+               ['/juice-shop/i18n','/seed/i18n'],
+               ['/juice-shop/.well-known','/seed/wellknown'],
+               ['/juice-shop/ftp','/seed/ftp']]
+                .forEach(([s,d]) => fs.cpSync(s, d, { recursive: true }));
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: "100m", memory: "128Mi" }
+            limits: { cpu: "500m", memory: "256Mi" }
+          volumeMounts:
+            - { name: data, mountPath: /seed/data }
+            - { name: frontend, mountPath: /seed/frontend }
+            - { name: i18n, mountPath: /seed/i18n }
+            - { name: wellknown, mountPath: /seed/wellknown }
+            - { name: ftp, mountPath: /seed/ftp }
+      containers:
+        - name: juice-shop
+          image: bkimminich/juice-shop@sha256:fd58bdc9745416afce8184ee0666278a436574633ea7880365153a63bfd418b0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          # --- Container-level securityContext (PSS restricted) ---
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: "200m", memory: "384Mi" }
+            limits: { cpu: "1", memory: "1Gi" }
+          startupProbe:            # Juice Shop takes ~30s to boot + seed; allow up to 150s
+            httpGet: { path: /, port: 3000 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /, port: 3000 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 3000 }
+            periodSeconds: 20
+          volumeMounts:
+            - { name: data, mountPath: /juice-shop/data }
+            - { name: frontend, mountPath: /juice-shop/frontend }
+            - { name: i18n, mountPath: /juice-shop/i18n }
+            - { name: wellknown, mountPath: /juice-shop/.well-known }
+            - { name: ftp, mountPath: /juice-shop/ftp }
+            - { name: logs, mountPath: /juice-shop/logs }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: data, emptyDir: {} }
+        - { name: frontend, emptyDir: {} }
+        - { name: i18n, emptyDir: {} }
+        - { name: wellknown, emptyDir: {} }
+        - { name: ftp, emptyDir: {} }
+        - { name: logs, emptyDir: {} }
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: juice-shop
+  namespace: juice-shop
+  labels:
+    app: juice-shop
+spec:
+  selector:
+    app: juice-shop
+  ports:
+    - port: 3000
+      targetPort: 3000
