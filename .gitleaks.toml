@@ -1,0 +1,15 @@
+# Lab 7 — gitleaks config
+# Extends the built-in ruleset; allowlists the Lab 7 manifests/policies + evidence file
+# (they contain an image sha256 digest and CVE identifiers that can look high-entropy, not
+# real secrets). Every other path stays fully scanned.
+title = "lab7 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 7 K8s manifests + Rego policy + evidence (digests/CVEs, not secrets)"
+paths = [
+  '''labs/lab7/.*''',
+  '''submissions/lab7\.md''',
+]
