@@ -1,0 +1,7 @@
+# Lab 8 — NEVER commit the cosign private key; scanner/artifact outputs are regeneratable
+labs/lab8/keys/cosign.key
+labs/lab8/keys/*.key
+labs/lab8/results/
+
+# Lab 2 leftovers (local working dirs)
+labs/lab2/

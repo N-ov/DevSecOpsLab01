@@ -1,0 +1,15 @@
+# Lab 8 — gitleaks config
+# Extends the built-in ruleset; allowlists ONLY the evidence file (it pastes cosign
+# signature/base64 bundle snippets, which look high-entropy but are public signatures).
+# NOTE: labs/lab8/keys/ is deliberately NOT allowlisted — the cosign PRIVATE key must stay
+# catchable by gitleaks + detect-private-key (Task 1 requirement).
+title = "lab8 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 8 evidence file (cosign public signatures / bundle snippets)"
+paths = [
+  '''submissions/lab8\.md''',
+]
