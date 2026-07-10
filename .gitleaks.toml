@@ -1,0 +1,14 @@
+# Lab 9 — gitleaks config
+# Extends the built-in ruleset; allowlists the Lab 9 plumbing + evidence file (Falco alert
+# JSON references /etc/shadow and connection tuples that are not secrets). Other paths scanned.
+title = "lab9 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 9 manifests/rules/policies + evidence file"
+paths = [
+  '''labs/lab9/.*''',
+  '''submissions/lab9\.md''',
+]

@@ -1,0 +1,6 @@
+# Lab 9 — Falco logs + scratch analysis (large / student-specific, regeneratable)
+labs/lab9/falco/logs/
+labs/lab9/analysis/
+
+# Lab 2 leftovers (local working dirs)
+labs/lab2/

@@ -1,0 +1,38 @@
+# Lab 9 — custom Falco rules
+
+# Task 1 custom rule: detect any write under /tmp from inside a container.
+- rule: Write to /tmp by container
+  desc: >
+    A process running inside a container wrote a file under /tmp. Useful for spotting
+    payload staging / runtime drift in workloads that should have an immutable rootfs.
+  condition: >
+    open_write and container and fd.name startswith /tmp/
+  output: >
+    Write to /tmp inside container
+    (container=%container.name image=%container.image.repository user=%user.name
+     file=%fd.name cmd=%proc.cmdline)
+  priority: WARNING
+  tags: [container, drift, filesystem]
+
+# Bonus: detect a container connecting to a common mining-pool port OR running a known miner.
+# Two independent indicators combined: (1) network egress to a mining-pool port, and
+# (2) a process whose name matches a well-known miner binary.
+- rule: Possible Cryptominer Activity
+  desc: >
+    A container either connected to a port commonly used by cryptomining pools or launched
+    a process named like a known miner (xmrig, ethminer, ...). Maps to the Tesla 2018 pattern.
+  condition: >
+    container and
+    (
+      (evt.type in (connect, sendto, sendmsg) and
+       (fd.rport in (3333, 4444, 5555, 7777, 14444, 19999, 45700) or
+        fd.sport in (3333, 4444, 5555, 7777, 14444, 19999, 45700)))
+      or
+      proc.name in (xmrig, ethminer, cgminer, t-rex, claymore, minerd, nbminer)
+    )
+  output: >
+    Possible cryptominer activity
+    (container=%container.name proc=%proc.name cmd=%proc.cmdline
+     connection=%fd.name rport=%fd.rport sport=%fd.sport)
+  priority: CRITICAL
+  tags: [container, mitre_execution, mitre_command_and_control]
