@@ -1,0 +1,6 @@
+# Lab 10 — DefectDojo source clone + scan-work + import response dumps (large / regeneratable)
+labs/lab10/work/
+labs/lab10/imports/import-*
+
+# Lab 2 leftovers (local working dirs)
+labs/lab2/

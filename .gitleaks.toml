@@ -1,0 +1,14 @@
+# Lab 10 — gitleaks config
+# Extends the built-in ruleset; allowlists the Lab 10 importer plumbing + governance/
+# walkthrough evidence (they contain CVE ids and a token PLACEHOLDER, not real secrets).
+title = "lab10 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 10 importer plumbing + governance report + walkthrough"
+paths = [
+  '''labs/lab10/imports/.*''',
+  '''submissions/lab10.*\.md''',
+]
