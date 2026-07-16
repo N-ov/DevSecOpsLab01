@@ -1,0 +1,14 @@
+# Lab 12 — gitleaks config
+# Extends the built-in ruleset; allowlists the Lab 12 install scripts + evidence file
+# (kernel strings / disk-byte dumps are not secrets).
+title = "lab12 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 12 Kata scripts + evidence file"
+paths = [
+  '''labs/lab12/.*''',
+  '''submissions/lab12\.md''',
+]
