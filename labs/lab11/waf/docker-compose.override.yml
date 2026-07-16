@@ -1,0 +1,23 @@
+# Lab 11 Bonus — WAF layer: OWASP ModSecurity v3 + OWASP Core Rule Set (CRS) v4.
+# The `owasp/modsecurity-crs:nginx` image is nginx + libmodsecurity3 + CRS v4 pre-wired.
+# It sits in front and proxies to Juice Shop, so a payload that the plain Task-1 nginx
+# happily forwards (port 443) is blocked here (port 8080) by the CRS inbound anomaly score.
+services:
+  waf:
+    image: owasp/modsecurity-crs:nginx
+    restart: unless-stopped
+    depends_on:
+      - juice
+    environment:
+      - BACKEND=http://juice:3000        # proxy target (Juice Shop)
+      - SERVER_NAME=localhost
+      - MODSEC_RULE_ENGINE=On             # BLOCK, not DetectionOnly
+      - PARANOIA=1                        # production-safe starting paranoia level
+      - MODSEC_AUDIT_ENGINE=RelevantOnly
+      - MODSEC_AUDIT_LOG=/var/log/modsec/audit.log
+      - MODSEC_AUDIT_LOG_FORMAT=JSON
+      - BLOCKING_PARANOIA=1
+    ports:
+      - "8080:8080"                       # WAF HTTP entrypoint
+    volumes:
+      - ./logs/modsec:/var/log/modsec:rw

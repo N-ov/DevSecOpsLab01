@@ -1,0 +1,7 @@
+# Lab 11 — NEVER commit TLS private key; logs + scan outputs are regeneratable
+labs/lab11/reverse-proxy/certs/
+labs/lab11/logs/
+labs/lab11/results/
+
+# Lab 2 leftovers (local working dirs)
+labs/lab2/
