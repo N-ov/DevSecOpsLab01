@@ -1,0 +1,17 @@
+# Lab 11 — gitleaks config
+# Extends the built-in ruleset; allowlists the Lab 11 config/plumbing + evidence file.
+# The TLS private key lives under labs/lab11/reverse-proxy/certs/ which is gitignored (never
+# committed) — it is NOT allowlisted here so it stays catchable if ever force-added.
+title = "lab11 gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Lab 11 nginx/compose/WAF config + evidence (no real secrets)"
+paths = [
+  '''labs/lab11/docker-compose\.yml''',
+  '''labs/lab11/reverse-proxy/nginx\.conf''',
+  '''labs/lab11/waf/.*''',
+  '''submissions/lab11\.md''',
+]
